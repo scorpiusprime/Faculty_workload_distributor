@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workload Distributor</title>
+    <style>
+      :root {
+        --bg: #f7fafc;
+        --card: #ffffff;
+        --primary: #6fb1ff;
+        --accent: #9ae6b4;
+        --muted: #edf2f7;
+        --text: #1a202c;
+        --subtext: #4a5568;
+        --cream: #fffaf0;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(180deg, var(--cream), var(--bg));
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      .container {
+        width: 380px;
+        max-height: 580px;
+        overflow: auto;
+        padding: 16px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+        padding: 16px;
+        border: 1px solid var(--muted);
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 8px 0;
+        color: #234e52;
+      }
+      p.desc {
+        margin: 0 0 12px 0;
+        color: var(--subtext);
+        font-size: 12px;
+      }
+      .section {
+        margin-top: 12px;
+      }
+      .section h2 {
+        font-size: 14px;
+        margin: 0 0 8px 0;
+        color: #2c5282;
+      }
+      textarea, input, select {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 10px;
+        border: 1px solid var(--muted);
+        padding: 10px 12px;
+        background: #fdfefe;
+        color: var(--text);
+        outline: none;
+      }
+      textarea:focus, input:focus, select:focus {
+        border-color: #93c5fd;
+        box-shadow: 0 0 0 3px rgba(147,197,253,0.35);
+      }
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .btn {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: #0b1b2b;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform .06s ease, filter .2s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn[disabled] { filter: grayscale(0.8); cursor: default; }
+      .result {
+        margin-top: 14px;
+        border-radius: 12px;
+        background: #f8fffb;
+        border: 1px solid #c6f6d5;
+        padding: 10px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      th, td {
+        text-align: left;
+        padding: 8px;
+        border-bottom: 1px solid #e6fffa;
+      }
+      th {
+        background: #e6fffa;
+        color: #234e52;
+        position: sticky;
+        top: 0;
+      }
+      .muted { color: var(--subtext); font-size: 11px; }
+      .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #ebf8ff; color: #2c5282; margin: 2px 4px 0 0; }
+      .footer { margin-top: 8px; text-align: center; font-size: 11px; color: var(--subtext); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Faculty Workload Distributor</h1>
+        <p class="desc">Enter data below. The extension will ask Gemini Flash 2.0 to propose a fair workload distribution.</p>
+
+        <div class="section">
+          <h2>Faculty</h2>
+          <p class="muted">One per line: Name | Designation | Specializations (comma) | Previous Courses (comma)</p>
+          <textarea id="facultyInput" placeholder="e.g.\nDr. A Kumar | Professor | AI, ML | Data Mining, ML\nDr. B Rao | Associate Professor | Networks | Networks 1, Networks 2"></textarea>
+        </div>
+
+        <div class="section">
+          <h2>Courses</h2>
+          <p class="muted">One per line: Course Name | Weekly Hours</p>
+          <textarea id="coursesInput" placeholder="e.g.\nMachine Learning | 4\nComputer Networks | 3\nDatabase Systems | 3"></textarea>
+        </div>
+
+        <div class="section grid">
+          <button id="generateBtn" class="btn">Generate Workload Distribution</button>
+        </div>
+
+        <div id="result" class="result" style="display:none;"></div>
+        <div class="footer">Powered by Google Gemini Flash 2.0</div>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

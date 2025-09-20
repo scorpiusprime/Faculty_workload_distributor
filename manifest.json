@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Faculty Workload Distributor (Gemini Flash 2.0)",
+  "description": "Distribute teaching workload among faculty with help from Google Gemini Flash 2.0.",
+  "version": "1.0.1",
+  "icons": {},
+  "action": {
+    "default_title": "Workload Distributor"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

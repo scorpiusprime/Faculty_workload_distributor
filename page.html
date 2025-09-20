@@ -1,0 +1,235 @@
+<!doctype html>
+<html data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Faculty Workload Distributor</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: #0f172a;
+        --primary: #60a5fa;
+        --accent: #34d399;
+        --muted: #223049;
+        --text: #e5e7eb;
+        --subtext: #94a3b8;
+        --header: #0e223a;
+        --input-bg: #101a2c;
+        --focus: rgba(99, 102, 241, 0.40);
+        --border: #1e293b;
+      }
+      html[data-theme="light"] {
+        --bg: #f6f9fc;
+        --card: #ffffff;
+        --primary: #6fb1ff;
+        --accent: #9ae6b4;
+        --muted: #e6edf5;
+        --text: #1a202c;
+        --subtext: #4a5568;
+        --header: #ebf8ff;
+        --input-bg: #fefefe;
+        --focus: rgba(147,197,253,0.35);
+        --border: #e2e8f0;
+      }
+      html, body { margin: 0; padding: 0; min-height: 100%; background: linear-gradient(180deg, #0a0f1c, var(--bg)); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+      .wrap { max-width: 980px; margin: 24px auto 40px; padding: 0 16px; }
+      .hero { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+      .hero h1 { margin: 0; font-size: 22px; color: #c7d2fe; }
+      html[data-theme="light"] .hero h1 { color: #205072; }
+      .hero p { margin: 6px 0 0 0; color: var(--subtext); }
+      .hero-controls { display: flex; gap: 10px; align-items: center; }
+      .api-input { width: 320px; }
+      .scenario-input { width: 220px; }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 16px; }
+      h2 { font-size: 16px; margin: 0 0 8px 0; color: #a5b4fc; }
+      html[data-theme="light"] h2 { color: #2c5282; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border-bottom: 1px solid var(--muted); padding: 10px; text-align: left; }
+      th { background: var(--header); color: #d1fae5; position: sticky; top: 0; }
+      html[data-theme="light"] th { color: #234e52; }
+      input[type="text"], select, input[type="number"], textarea, input[type="file"] { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--muted); padding: 8px 10px; background: var(--input-bg); color: var(--text); outline: none; }
+      textarea { min-height: 90px; resize: vertical; }
+      select[multiple] { height: 84px; }
+      input:focus, select:focus, textarea:focus { border-color: #475569; box-shadow: 0 0 0 3px var(--focus); }
+      .row-actions { display: flex; gap: 8px; }
+      .btn { border: none; border-radius: 10px; padding: 10px 12px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #0b1020; }
+      .btn.secondary { background: #1f2a44; color: #e2e8f0; }
+      html[data-theme="light"] .btn.secondary { background: #edf2f7; color: #243b53; }
+      .btn.danger { background: #3b1f28; color: #fecaca; }
+      .toolbar { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+      .toolbar-left { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+      .result { margin-top: 16px; border: 1px solid #1f423a; background: #0f2622; border-radius: 12px; padding: 12px; overflow:auto; }
+      html[data-theme="light"] .result { border-color: #c6f6d5; background: #f8fffb; }
+      .result-toolbar { display: none; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+      .hint { color: var(--subtext); font-size: 12px; margin-top: 6px; }
+      .inline-input { max-width: 280px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .grid-4 .cell { background: #0f192b; border: 1px solid var(--muted); border-radius: 12px; padding: 10px; }
+      html[data-theme="light"] .grid-4 .cell { background: #ffffff; }
+      .grid-4 label { display: block; font-size: 12px; color: var(--subtext); margin-bottom: 6px; }
+      
+      /* Results grouping styles */
+      .results-container { margin-top: 16px; }
+      .designation-group { margin-bottom: 24px; }
+      .designation-header { 
+        color: #a5b4fc; 
+        font-size: 18px; 
+        margin: 0 0 12px 0; 
+        padding: 8px 12px; 
+        background: var(--header); 
+        border-radius: 8px; 
+        border-left: 4px solid var(--primary);
+      }
+      html[data-theme="light"] .designation-header { color: #2c5282; }
+      .results-table { margin-bottom: 16px; }
+      .results-table th { background: var(--muted); color: var(--text); }
+      .results-table td[data-field="assigned"] { 
+        white-space: pre-line; 
+        line-height: 1.4; 
+        vertical-align: top;
+        max-width: 300px;
+      }
+      
+      /* File list styles */
+      .file-list {
+        background: var(--muted);
+        border-radius: 8px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+      }
+      .file-list ul {
+        margin: 4px 0 0 0;
+        padding-left: 16px;
+        color: var(--subtext);
+        font-size: 12px;
+      }
+      .file-list li {
+        margin: 2px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <h1>Faculty Workload Distributor</h1>
+          <p>Design workloads fairly based on designation, specialization, and past teaching using Gemini Flash 2.0.</p>
+        </div>
+        <div class="hero-controls">
+          <input id="apiKeyInput" class="api-input" type="text" placeholder="Paste Gemini API key">
+          <button id="saveApiKeyBtn" class="btn secondary" type="button">Save key</button>
+          <input id="scenarioName" class="scenario-input" type="text" placeholder="Scenario name">
+          <button id="saveScenarioBtn" class="btn secondary" type="button">Save scenario</button>
+          <select id="loadScenarioSelect"><option value="">Load scenario…</option></select>
+          <button id="deleteScenarioBtn" class="btn danger" type="button">Delete</button>
+          <select id="themeSelect">
+            <option value="dark">Dark theme</option>
+            <option value="light">Light theme</option>
+          </select>
+          <button id="generateBtn" class="btn">Generate Workload Distribution</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Upload & Extract (Excel/CSV)</h2>
+        <div class="hint">Upload multiple spreadsheets or CSV files. Gemini will infer and combine courses, faculty, capacities, and notes from all files.</div>
+        <div class="toolbar-left">
+          <input id="dataFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple>
+          <button id="extractBtn" class="btn secondary" type="button">Extract All</button>
+        </div>
+        <div id="fileList" class="file-list" style="margin-top: 8px; display: none;">
+          <div class="hint">Selected files:</div>
+          <ul id="selectedFiles" style="margin: 4px 0 0 0; padding-left: 16px; color: var(--subtext); font-size: 12px;"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Core Courses</h2>
+        <div class="hint">Add core courses offered this semester, weekly hours, and sections (batches).</div>
+        <table id="coreCoursesTable">
+          <thead>
+            <tr>
+              <th>Course name</th>
+              <th style="width:120px">Weekly hours</th>
+              <th style="width:120px">Sections</th>
+              <th style="width:80px"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="toolbar">
+          <button id="addCoreCourse" class="btn secondary">Add Core Course</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Elective Courses</h2>
+        <div class="hint">Add elective courses offered this semester, weekly hours, and sections (batches).</div>
+        <table id="electiveCoursesTable">
+          <thead>
+            <tr>
+              <th>Course name</th>
+              <th style="width:120px">Weekly hours</th>
+              <th style="width:120px">Sections</th>
+              <th style="width:80px"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="toolbar">
+          <button id="addElectiveCourse" class="btn secondary">Add Elective Course</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Maximum Weekly Workload by Designation</h2>
+        <div class="hint">Set the maximum teaching hours per week for each designation.</div>
+        <div class="grid-4">
+          <div class="cell"><label>Professor (hours)</label><input id="capProfessor" type="number" min="0" placeholder="e.g., 6"></div>
+          <div class="cell"><label>Associate Professor (hours)</label><input id="capAssociate" type="number" min="0" placeholder="e.g., 8"></div>
+          <div class="cell"><label>Assistant Professor (hours)</label><input id="capAssistant" type="number" min="0" placeholder="e.g., 10"></div>
+          <div class="cell"><label>Lecturer (hours)</label><input id="capLecturer" type="number" min="0" placeholder="e.g., 12"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Faculty</h2>
+        <div class="hint">Add faculty after entering courses. You can add new specializations and pick previously taught courses from the course list.</div>
+        <div class="toolbar-left">
+          <input id="newSpecInput" class="inline-input" type="text" placeholder="Add a new specialization">
+          <button id="addSpecBtn" class="btn secondary" type="button">Add specialization</button>
+        </div>
+        <table id="facultyTable">
+          <thead>
+            <tr>
+              <th style="width:22%">Name</th>
+              <th style="width:18%">Designation</th>
+              <th style="width:24%">Specializations (multi-select)</th>
+              <th style="width:16%">Other specializations (comma)</th>
+              <th style="width:20%">Previously taught (choose)</th>
+              <th style="width:10%"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="toolbar">
+          <button id="addFaculty" class="btn secondary">Add Faculty</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Additional Notes / Constraints</h2>
+        <div class="hint">Optional guidance for Gemini, e.g., "Faculty A is on maternity leave", "Faculty B needs reduced load".</div>
+        <textarea id="notesInput" placeholder="Type any scheduling constraints or preferences here..."></textarea>
+      </div>
+
+      <div class="result-toolbar" id="resultToolbar">
+        <button id="editResultsBtn" class="btn secondary" type="button">Edit results</button>
+        <button id="saveResultsBtn" class="btn secondary" type="button" style="display:none;">Save edits</button>
+        <button id="downloadExcelBtn" class="btn" type="button">Download (Excel CSV)</button>
+      </div>
+      <div id="result" class="result" style="display:none"></div>
+    </div>
+    <script src="page.js"></script>
+  </body>
+</html>
